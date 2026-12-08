@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="">
     <meta name="author" content="">
-    <link rel="icon" href="favicon.ico">
-    <title>Tiny Dashboard - A Bootstrap Dashboard Template</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <title>@yield('title', 'Dashboard')</title>
     <!-- Simple bar CSS -->
     <link rel="stylesheet" href="css/simplebar.css">
     <!-- Fonts CSS -->
@@ -15,77 +15,11 @@
     <!-- Icons CSS -->
     <link rel="stylesheet" href="css/feather.css">
     <link rel="stylesheet" href="css/dataTables.bootstrap4.css">
-    <link rel="stylesheet" href="css/select2.css">
-    <link rel="stylesheet" href="css/dropzone.css">
-    <link rel="stylesheet" href="css/uppy.min.css">
-    <link rel="stylesheet" href="css/jquery.steps.css">
-    <link rel="stylesheet" href="css/jquery.timepicker.css">
-    <link rel="stylesheet" href="css/quill.snow.css">
-    <!-- Date Range Picker CSS -->
-    <link rel="stylesheet" href="css/daterangepicker.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap4.min.css">
     <!-- App CSS -->
     <link rel="stylesheet" href="css/app-light.css" id="lightTheme">
     <link rel="stylesheet" href="css/app-dark.css" id="darkTheme" disabled>
-    <style>
-      /* Sidebar Custom Navigation Style (sesuai referensi pill box) */
-      .sidebar-left .vertnav {
-        padding-left: 0.75rem !important;
-        padding-right: 0.75rem !important;
-      }
-
-      .sidebar-left .navbar-nav {
-        padding: 0 !important;
-      }
-
-      .sidebar-left .navbar-nav .nav-item {
-        margin: 4px 0 !important;
-        position: relative;
-      }
-
-      /* Hilangkan garis biru vertikal di tepi kiri */
-      .vertical .sidebar-left .navbar-nav > .nav-item.active:after,
-      .vertical.hover .sidebar-left .navbar-nav > .nav-item.active:after,
-      .narrow.open .sidebar-left .navbar-nav > .nav-item.active:after {
-        display: none !important;
-      }
-
-      /* Tampilan default menu item */
-      .sidebar-left .navbar-nav .nav-link {
-        display: flex !important;
-        align-items: center !important;
-        padding: 0.65rem 1rem !important;
-        border-radius: 8px !important;
-        color: #102a43 !important;
-        font-size: 0.92rem !important;
-        font-weight: 500 !important;
-        background-color: transparent !important;
-        transition: all 0.2s ease-in-out !important;
-      }
-
-      .sidebar-left .navbar-nav .nav-link i,
-      .sidebar-left .navbar-nav .nav-link [class*="fe-"] {
-        color: #102a43 !important;
-        font-size: 1.15rem !important;
-        transition: all 0.2s ease-in-out !important;
-      }
-
-      /* Hover & Active State: Solid Blue Rounded Card dengan teks & icon putih */
-      .sidebar-left .navbar-nav .nav-link:hover,
-      .sidebar-left .navbar-nav .nav-item.active > .nav-link {
-        background-color: #1b68ff !important;
-        color: #ffffff !important;
-        box-shadow: 0 4px 10px rgba(27, 104, 255, 0.25) !important;
-      }
-
-      .sidebar-left .navbar-nav .nav-link:hover i,
-      .sidebar-left .navbar-nav .nav-link:hover [class*="fe-"],
-      .sidebar-left .navbar-nav .nav-item.active > .nav-link i,
-      .sidebar-left .navbar-nav .nav-item.active > .nav-link [class*="fe-"],
-      .sidebar-left .navbar-nav .nav-item.active > .nav-link .item-text,
-      .sidebar-left .navbar-nav .nav-link:hover .item-text {
-        color: #ffffff !important;
-      }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
   </head>
   <body class="vertical  light  ">
     <div class="wrapper">
@@ -97,15 +31,15 @@
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle text-muted pr-0" href="#" id="navbarDropdownMenuLink" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
               <span class="avatar avatar-sm mt-2">
-                <img src="./assets/avatars/face-1.jpg" alt="..." class="avatar-img rounded-circle">
+                <img src="{{ asset('default.webp') }}" alt="Profile" class="avatar-img rounded-circle">
               </span>
             </a>
             <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdownMenuLink">
-              <a class="dropdown-item" href="#">Profile</a>
+              <a class="dropdown-item" href="#">Profile</a> 
               <a class="dropdown-item" href="#">Settings</a>
               @auth
               <div class="dropdown-divider"></div>
-              <form action="{{ route('logout') }}" method="POST" class="d-inline">
+              <form action="{{ route('logout') }}" method="POST" class="d-inline js-logout-form">
                 @csrf
                 <button type="submit" class="dropdown-item text-danger border-0 bg-transparent">
                   <i class="fe fe-log-out fe-12 mr-2"></i>Logout
@@ -133,60 +67,250 @@
               </svg>
             </a>
           </div>
-          <ul class="navbar-nav flex-fill w-100 mb-2">
+          <ul class="navbar-nav flex-fill w-100 mb-2" id="sidebarMenu">
             <li class="nav-item {{ request()->routeIs('admin.dashboard') || request()->routeIs('dashboard') ? 'active' : '' }}">
               <a class="nav-link" href="{{ auth()->user()?->isSuperAdmin() ? route('admin.dashboard') : route('dashboard') }}">
                 <i class="fe fe-home fe-16"></i>
                 <span class="ml-3 item-text">Dashboard</span>
               </a>
             </li>
-            @if(auth()->user()?->isSuperAdmin())
-            <li class="nav-item {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
-              <a class="nav-link" href="{{ route('admin.users') }}">
-                <i class="fe fe-user fe-16"></i>
-                <span class="ml-3 item-text">User</span>
+            @auth
+            @php
+              $user = auth()->user();
+              $isSalesActive = request()->routeIs('cashier.*');
+              $isCustomerActive = request()->routeIs('customers.*');
+              $isPurchaseActive = request()->routeIs('purchases.*');
+              $isItemActive = request()->routeIs('products.*') || request()->routeIs('categories.*') || request()->routeIs('units.*');
+              $isSupplierActive = request()->routeIs('suppliers.*');
+              $isExpenseActive = request()->routeIs('expenses.*') || request()->routeIs('expense-categories.*');
+              $isReportActive = request()->routeIs('reports.*');
+              $isSettingActive = request()->routeIs('admin.users*') || request()->routeIs('admin.profile*');
+            @endphp
+            <li class="nav-item dropdown {{ $isSalesActive ? 'active' : '' }}">
+              <a href="#salesMenu" data-toggle="collapse" aria-expanded="{{ $isSalesActive ? 'true' : 'false' }}" class="dropdown-toggle nav-link">
+                <i class="fe fe-shopping-cart fe-16"></i>
+                <span class="ml-3 item-text">Penjualan</span>
               </a>
-            </li>
-            @endif
-            @if(auth()->user()?->canManageInventory())
-            <li class="nav-item {{ request()->routeIs('products.*') ? 'active' : '' }}">
-              <a class="nav-link" href="{{ route('products.index') }}">
-                <i class="fe fe-box fe-16"></i>
-                <span class="ml-3 item-text">Produk</span>
-              </a>
-            </li>
-            <li class="nav-item {{ request()->routeIs('categories.*') ? 'active' : '' }}">
-              <a class="nav-link" href="{{ route('categories.index') }}">
-                <i class="fe fe-tag fe-16"></i>
-                <span class="ml-3 item-text">Kategori</span>
-              </a>
-            </li>
-            <li class="nav-item {{ request()->routeIs('units.*') ? 'active' : '' }}">
-              <a class="nav-link" href="{{ route('units.index') }}">
-                <i class="fe fe-layers fe-16"></i>
-                <span class="ml-3 item-text">Satuan</span>
-              </a>
-            </li>
-            @endif
-          </ul>
-          <!-- <ul class="navbar-nav flex-fill w-100 mb-2">
-            <li class="nav-item dropdown">
-              <a href="#contact" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle nav-link">
-                <i class="fe fe-book fe-16"></i>
-                <span class="ml-3 item-text">Contacts</span>
-              </a>
-              <ul class="collapse list-unstyled pl-4 w-100" id="contact">
-                <a class="nav-link pl-3" href="./contacts-list.html"><span class="ml-1">Contact List</span></a>
-                <a class="nav-link pl-3" href="./contacts-grid.html"><span class="ml-1">Contact Grid</span></a>
-                <a class="nav-link pl-3" href="./contacts-new.html"><span class="ml-1">New Contact</span></a>
+              <ul class="collapse list-unstyled pl-4 w-100 {{ $isSalesActive ? 'show' : '' }}" id="salesMenu" data-parent="#sidebarMenu">
+                @if($user?->canAccessPos())
+                <li class="nav-item {{ request()->routeIs('cashier.index') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('cashier.index') }}">
+                    <i class="fe fe-monitor fe-14"></i>
+                    <span class="ml-2 item-text">POS</span>
+                  </a>
+                </li>
+                @endif
+                <li class="nav-item {{ request()->routeIs('cashier.history') || request()->routeIs('cashier.show') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('cashier.history') }}">
+                    <i class="fe fe-list fe-14"></i>
+                    <span class="ml-2 item-text">Daftar Penjualan</span>
+                  </a>
+                </li>
               </ul>
             </li>
-          </ul> -->
-          <!-- <div class="btn-box w-100 mt-4 mb-1">
-            <a href="https://themeforest.net/item/tinydash-bootstrap-html-admin-dashboard-template/27511269" target="_blank" class="btn mb-2 btn-primary btn-lg btn-block">
-              <i class="fe fe-shopping-cart fe-12 mx-2"></i><span class="small">Buy now</span>
-            </a>
-          </div> -->
+
+            @if($user?->canAccessPos())
+            <li class="nav-item dropdown {{ $isCustomerActive ? 'active' : '' }}">
+              <a href="#customerMenu" data-toggle="collapse" aria-expanded="{{ $isCustomerActive ? 'true' : 'false' }}" class="dropdown-toggle nav-link">
+                <i class="fe fe-users fe-16"></i>
+                <span class="ml-3 item-text">Pelanggan</span>
+              </a>
+              <ul class="collapse list-unstyled pl-4 w-100 {{ $isCustomerActive ? 'show' : '' }}" id="customerMenu" data-parent="#sidebarMenu">
+                <li class="nav-item {{ request()->routeIs('customers.*') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('customers.index') }}">
+                    <i class="fe fe-list fe-14"></i>
+                    <span class="ml-2 item-text">Daftar Pelanggan</span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            @endif
+
+            @if($user?->canManageInventory())
+            <li class="nav-item dropdown {{ $isPurchaseActive ? 'active' : '' }}">
+              <a href="#purchaseMenu" data-toggle="collapse" aria-expanded="{{ $isPurchaseActive ? 'true' : 'false' }}" class="dropdown-toggle nav-link">
+                <i class="fe fe-shopping-bag fe-16"></i>
+                <span class="ml-3 item-text">Pembelian</span>
+              </a>
+              <ul class="collapse list-unstyled pl-4 w-100 {{ $isPurchaseActive ? 'show' : '' }}" id="purchaseMenu" data-parent="#sidebarMenu">
+                <li class="nav-item {{ request()->routeIs('purchases.*') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('purchases.index') }}">
+                    <i class="fe fe-file-text fe-14"></i>
+                    <span class="ml-2 item-text">Daftar Pembelian</span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            @endif
+
+            <li class="nav-item dropdown {{ $isItemActive ? 'active' : '' }}">
+              <a href="#itemMenu" data-toggle="collapse" aria-expanded="{{ $isItemActive ? 'true' : 'false' }}" class="dropdown-toggle nav-link">
+                <i class="fe fe-box fe-16"></i>
+                <span class="ml-3 item-text">Barang</span>
+              </a>
+              <ul class="collapse list-unstyled pl-4 w-100 {{ $isItemActive ? 'show' : '' }}" id="itemMenu" data-parent="#sidebarMenu">
+                <li class="nav-item {{ request()->routeIs('products.index') || request()->routeIs('products.create') || request()->routeIs('products.edit') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('products.index') }}">
+                    <i class="fe fe-package fe-14"></i>
+                    <span class="ml-2 item-text">Daftar Barang</span>
+                  </a>
+                </li>
+                @if($user?->canManageInventory())
+                <li class="nav-item {{ request()->routeIs('products.import*') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('products.import') }}">
+                    <i class="fe fe-upload fe-14"></i>
+                    <span class="ml-2 item-text">Impor Barang</span>
+                  </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('categories.index') }}">
+                    <i class="fe fe-tag fe-14"></i>
+                    <span class="ml-2 item-text">Daftar Kategori</span>
+                  </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('units.*') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('units.index') }}">
+                    <i class="fe fe-layers fe-14"></i>
+                    <span class="ml-2 item-text">Daftar Satuan</span>
+                  </a>
+                </li>
+                @endif
+              </ul>
+            </li>
+
+            @if($user?->canManageInventory())
+            <li class="nav-item dropdown {{ $isSupplierActive ? 'active' : '' }}">
+              <a href="#supplierMenu" data-toggle="collapse" aria-expanded="{{ $isSupplierActive ? 'true' : 'false' }}" class="dropdown-toggle nav-link">
+                <i class="fe fe-truck fe-16"></i>
+                <span class="ml-3 item-text">Supplier</span>
+              </a>
+              <ul class="collapse list-unstyled pl-4 w-100 {{ $isSupplierActive ? 'show' : '' }}" id="supplierMenu" data-parent="#sidebarMenu">
+                <li class="nav-item {{ request()->routeIs('suppliers.index') || request()->routeIs('suppliers.create') || request()->routeIs('suppliers.edit') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('suppliers.index') }}">
+                    <i class="fe fe-list fe-14"></i>
+                    <span class="ml-2 item-text">Daftar Supplier</span>
+                  </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('suppliers.import*') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('suppliers.import') }}">
+                    <i class="fe fe-upload fe-14"></i>
+                    <span class="ml-2 item-text">Impor Supplier</span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            @endif
+
+            @if($user?->canManageInventory())
+            <li class="nav-item dropdown {{ $isExpenseActive ? 'active' : '' }}">
+              <a href="#expenseMenu" data-toggle="collapse" aria-expanded="{{ $isExpenseActive ? 'true' : 'false' }}" class="dropdown-toggle nav-link">
+                <i class="fe fe-minus-circle fe-16"></i>
+                <span class="ml-3 item-text">Biaya Operasional</span>
+              </a>
+              <ul class="collapse list-unstyled pl-4 w-100 {{ $isExpenseActive ? 'show' : '' }}" id="expenseMenu" data-parent="#sidebarMenu">
+                <li class="nav-item {{ request()->routeIs('expenses.*') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('expenses.index') }}">
+                    <i class="fe fe-file-text fe-14"></i>
+                    <span class="ml-2 item-text">Daftar Biaya</span>
+                  </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('expense-categories.*') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('expense-categories.index') }}">
+                    <i class="fe fe-tag fe-14"></i>
+                    <span class="ml-2 item-text">Daftar Kategori</span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            @endif
+
+            <li class="nav-item dropdown {{ $isReportActive ? 'active' : '' }}">
+              <a href="#reportMenu" data-toggle="collapse" aria-expanded="{{ $isReportActive ? 'true' : 'false' }}" class="dropdown-toggle nav-link">
+                <i class="fe fe-bar-chart-2 fe-16"></i>
+                <span class="ml-3 item-text">Laporan</span>
+              </a>
+              <ul class="collapse list-unstyled pl-4 w-100 {{ $isReportActive ? 'show' : '' }}" id="reportMenu" data-parent="#sidebarMenu">
+                @if($user?->isSuperAdmin())
+                <li class="nav-item {{ request()->routeIs('reports.profit-loss') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('reports.profit-loss') }}">
+                    <i class="fe fe-dollar-sign fe-14"></i>
+                    <span class="ml-2 item-text">Lap. Untung &amp; Rugi</span>
+                  </a>
+                </li>
+                @endif
+                @if($user?->canAccessPos())
+                <li class="nav-item {{ request()->routeIs('reports.shifts') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('reports.shifts') }}">
+                    <i class="fe fe-clock fe-14"></i>
+                    <span class="ml-2 item-text">Lap. Shift</span>
+                  </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('reports.sales') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('reports.sales') }}">
+                    <i class="fe fe-trending-up fe-14"></i>
+                    <span class="ml-2 item-text">Lap. Penjualan</span>
+                  </a>
+                </li>
+                @endif
+                @if($user?->canManageInventory())
+                <li class="nav-item {{ request()->routeIs('reports.purchases') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('reports.purchases') }}">
+                    <i class="fe fe-shopping-bag fe-14"></i>
+                    <span class="ml-2 item-text">Lap. Pembelian</span>
+                  </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('reports.expenses') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('reports.expenses') }}">
+                    <i class="fe fe-minus-circle fe-14"></i>
+                    <span class="ml-2 item-text">Lap. Pengeluaran</span>
+                  </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('reports.expired') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('reports.expired') }}">
+                    <i class="fe fe-alert-circle fe-14"></i>
+                    <span class="ml-2 item-text">Lap. Item Kadaluarsa</span>
+                  </a>
+                </li>
+                @endif
+                <li class="nav-item {{ request()->routeIs('reports.stock') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('reports.stock') }}">
+                    <i class="fe fe-clipboard fe-14"></i>
+                    <span class="ml-2 item-text">Lap. Stok</span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+
+            @if($user?->isSuperAdmin())
+            <li class="nav-item dropdown {{ $isSettingActive ? 'active' : '' }}">
+              <a href="#settingMenu" data-toggle="collapse" aria-expanded="{{ $isSettingActive ? 'true' : 'false' }}" class="dropdown-toggle nav-link">
+                <i class="fe fe-settings fe-16"></i>
+                <span class="ml-3 item-text">Setting</span>
+              </a>
+              <ul class="collapse list-unstyled pl-4 w-100 {{ $isSettingActive ? 'show' : '' }}" id="settingMenu" data-parent="#sidebarMenu">
+                <li class="nav-item {{ request()->routeIs('admin.profile*') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('admin.profile') }}">
+                    <i class="fe fe-user fe-14"></i>
+                    <span class="ml-2 item-text">Profile</span>
+                  </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('admin.users') }}">
+                    <i class="fe fe-users fe-14"></i>
+                    <span class="ml-2 item-text">User</span>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link pl-3" href="{{ route('admin.backup-database') }}">
+                    <i class="fe fe-database fe-14"></i>
+                    <span class="ml-2 item-text">Backup Database</span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            @endif
+            @endauth
+          </ul>
         </nav>
       </aside>
       @yield('content')
@@ -196,265 +320,305 @@
     <script src="js/moment.min.js"></script>
     <script src="js/bootstrap.min.js"></script>
     <script src="js/simplebar.min.js"></script>
-    <script src='js/daterangepicker.js'></script>
     <script src='js/jquery.stickOnScroll.js'></script>
     <script src="js/tinycolor-min.js"></script>
     <script src="js/config.js"></script>
-    <script src="js/d3.min.js"></script>
-    <script src="js/topojson.min.js"></script>
-    <script src="js/datamaps.all.min.js"></script>
-    <script src="js/datamaps-zoomto.js"></script>
-    <script src="js/datamaps.custom.js"></script>
     <script src="js/Chart.min.js"></script>
     <script>
-      /* defind global options */
       Chart.defaults.global.defaultFontFamily = base.defaultFontFamily;
       Chart.defaults.global.defaultFontColor = colors.mutedColor;
     </script>
-    <script src="js/gauge.min.js"></script>
-    <script src="js/jquery.sparkline.min.js"></script>
-    <script src="js/apexcharts.min.js"></script>
-    <script src="js/apexcharts.custom.js"></script>
-    <script src='js/jquery.mask.min.js'></script>
-    <script src='js/select2.min.js'></script>
-    <script src='js/jquery.steps.min.js'></script>
-    <script src='js/jquery.validate.min.js'></script>
-    <script src='js/jquery.timepicker.js'></script>
-    <script src='js/dropzone.min.js'></script>
-    <script src='js/uppy.min.js'></script>
-    <script src='js/quill.min.js'></script>
-    <script>
-      $('.select2').select2(
-      {
-        theme: 'bootstrap4',
-      });
-      $('.select2-multi').select2(
-      {
-        multiple: true,
-        theme: 'bootstrap4',
-      });
-      $('.drgpicker').daterangepicker(
-      {
-        singleDatePicker: true,
-        timePicker: false,
-        showDropdowns: true,
-        locale:
-        {
-          format: 'MM/DD/YYYY'
-        }
-      });
-      $('.time-input').timepicker(
-      {
-        'scrollDefault': 'now',
-        'zindex': '9999' /* fix modal open */
-      });
-      /** date range picker */
-      if ($('.datetimes').length)
-      {
-        $('.datetimes').daterangepicker(
-        {
-          timePicker: true,
-          startDate: moment().startOf('hour'),
-          endDate: moment().startOf('hour').add(32, 'hour'),
-          locale:
-          {
-            format: 'M/DD hh:mm A'
-          }
-        });
-      }
-      var start = moment().subtract(29, 'days');
-      var end = moment();
-
-      function cb(start, end)
-      {
-        $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
-      }
-      $('#reportrange').daterangepicker(
-      {
-        startDate: start,
-        endDate: end,
-        ranges:
-        {
-          'Today': [moment(), moment()],
-          'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-          'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-          'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-          'This Month': [moment().startOf('month'), moment().endOf('month')],
-          'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-        }
-      }, cb);
-      cb(start, end);
-      $('.input-placeholder').mask("00/00/0000",
-      {
-        placeholder: "__/__/____"
-      });
-      $('.input-zip').mask('00000-000',
-      {
-        placeholder: "____-___"
-      });
-      $('.input-money').mask("#.##0,00",
-      {
-        reverse: true
-      });
-      $('.input-phoneus').mask('(000) 000-0000');
-      $('.input-mixed').mask('AAA 000-S0S');
-      $('.input-ip').mask('0ZZ.0ZZ.0ZZ.0ZZ',
-      {
-        translation:
-        {
-          'Z':
-          {
-            pattern: /[0-9]/,
-            optional: true
-          }
-        },
-        placeholder: "___.___.___.___"
-      });
-      // editor
-      var editor = document.getElementById('editor');
-      if (editor)
-      {
-        var toolbarOptions = [
-          [
-          {
-            'font': []
-          }],
-          [
-          {
-            'header': [1, 2, 3, 4, 5, 6, false]
-          }],
-          ['bold', 'italic', 'underline', 'strike'],
-          ['blockquote', 'code-block'],
-          [
-          {
-            'header': 1
-          },
-          {
-            'header': 2
-          }],
-          [
-          {
-            'list': 'ordered'
-          },
-          {
-            'list': 'bullet'
-          }],
-          [
-          {
-            'script': 'sub'
-          },
-          {
-            'script': 'super'
-          }],
-          [
-          {
-            'indent': '-1'
-          },
-          {
-            'indent': '+1'
-          }], // outdent/indent
-          [
-          {
-            'direction': 'rtl'
-          }], // text direction
-          [
-          {
-            'color': []
-          },
-          {
-            'background': []
-          }], // dropdown with defaults from theme
-          [
-          {
-            'align': []
-          }],
-          ['clean'] // remove formatting button
-        ];
-        var quill = new Quill(editor,
-        {
-          modules:
-          {
-            toolbar: toolbarOptions
-          },
-          theme: 'snow'
-        });
-      }
-      // Example starter JavaScript for disabling form submissions if there are invalid fields
-      (function()
-      {
-        'use strict';
-        window.addEventListener('load', function()
-        {
-          // Fetch all the forms we want to apply custom Bootstrap validation styles to
-          var forms = document.getElementsByClassName('needs-validation');
-          // Loop over them and prevent submission
-          var validation = Array.prototype.filter.call(forms, function(form)
-          {
-            form.addEventListener('submit', function(event)
-            {
-              if (form.checkValidity() === false)
-              {
-                event.preventDefault();
-                event.stopPropagation();
-              }
-              form.classList.add('was-validated');
-            }, false);
-          });
-        }, false);
-      })();
-    </script>
-    <script>
-      var uptarg = document.getElementById('drag-drop-area');
-      if (uptarg)
-      {
-        var uppy = Uppy.Core().use(Uppy.Dashboard,
-        {
-          inline: true,
-          target: uptarg,
-          proudlyDisplayPoweredByUppy: false,
-          theme: 'dark',
-          width: 770,
-          height: 210,
-          plugins: ['Webcam']
-        }).use(Uppy.Tus,
-        {
-          endpoint: 'https://master.tus.io/files/'
-        });
-        uppy.on('complete', (result) =>
-        {
-          console.log('Upload complete! We’ve uploaded these files:', result.successful)
-        });
-      }
-    </script>
     <script src='js/jquery.dataTables.min.js'></script>
     <script src='js/dataTables.bootstrap4.min.js'></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap4.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.colVis.min.js"></script>
     <script>
       if ($('#dataTable-1').length) {
-        $('#dataTable-1').DataTable(
-        {
+        var bulkDeleteUrl = $('#dataTable-1').data('bulk-delete-url');
+        var hasCheckboxCol = $('#dataTable-1 thead th').first().find('#selectAllRows').length > 0;
+        var lastHeader = $('#dataTable-1 thead th').last().text().trim().toLowerCase();
+        var hasActionCol = (lastHeader === 'action' || lastHeader === 'aksi');
+
+        var columnDefs = [{ orderable: false, targets: -1 }];
+        if (hasCheckboxCol) {
+          columnDefs.push({ orderable: false, targets: 0 });
+        }
+
+        var dtOptions = {
           autoWidth: true,
           "lengthMenu": [
             [16, 32, 64, -1],
             [16, 32, 64, "All"]
           ],
-          columnDefs: [
-            { orderable: false, targets: -1 }
-          ]
+          columnDefs: columnDefs
+        };
+
+        if ($.fn.dataTable && $.fn.dataTable.Buttons) {
+          var exportSelector = ':visible';
+          var colvisSelector = '';
+          if (hasCheckboxCol && hasActionCol) {
+            exportSelector = ':visible:not(:first-child):not(:last-child)';
+            colvisSelector = ':not(:first-child):not(:last-child)';
+          } else if (hasCheckboxCol) {
+            exportSelector = ':visible:not(:first-child)';
+            colvisSelector = ':not(:first-child)';
+          } else if (hasActionCol) {
+            exportSelector = ':visible:not(:last-child)';
+            colvisSelector = ':not(:last-child)';
+          }
+
+          var exportOpts = { columns: exportSelector };
+          var buttonsList = [];
+
+          if (bulkDeleteUrl) {
+            buttonsList.push({
+              text: 'Delete',
+              className: 'dt-bulk-delete-btn d-none',
+              action: function () {
+                var selectedIds = $('.row-checkbox:checked').map(function () { return this.value; }).get();
+                if (!selectedIds.length) return;
+
+                var submitBulkDelete = function () {
+                  var form = document.createElement('form');
+                  form.method = 'POST';
+                  form.action = bulkDeleteUrl;
+
+                  var csrf = document.createElement('input');
+                  csrf.type = 'hidden';
+                  csrf.name = '_token';
+                  csrf.value = '{{ csrf_token() }}';
+                  form.appendChild(csrf);
+
+                  var method = document.createElement('input');
+                  method.type = 'hidden';
+                  method.name = '_method';
+                  method.value = 'DELETE';
+                  form.appendChild(method);
+
+                  selectedIds.forEach(function (id) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'ids[]';
+                    input.value = id;
+                    form.appendChild(input);
+                  });
+
+                  document.body.appendChild(form);
+                  form.submit();
+                };
+
+                if (typeof Swal === 'undefined') {
+                  if (confirm('Hapus ' + selectedIds.length + ' data yang dipilih?')) {
+                    submitBulkDelete();
+                  }
+                  return;
+                }
+
+                Swal.fire({
+                  title: 'Hapus ' + selectedIds.length + ' Data Terpilih?',
+                  text: 'Data yang dihapus tidak dapat dikembalikan.',
+                  icon: 'warning',
+                  showCancelButton: true,
+                  confirmButtonColor: '#dc3545',
+                  cancelButtonColor: '#6c757d',
+                  confirmButtonText: 'Ya, Hapus',
+                  cancelButtonText: 'Batal'
+                }).then(function (result) {
+                  if (result.isConfirmed) {
+                    submitBulkDelete();
+                  }
+                });
+              }
+            });
+          }
+
+          buttonsList.push(
+            { extend: 'copy', text: 'Copy', exportOptions: exportOpts },
+            { extend: 'excel', text: 'Excel', exportOptions: exportOpts },
+            { extend: 'pdf', text: 'PDF', exportOptions: exportOpts },
+            { extend: 'print', text: 'Print', exportOptions: exportOpts },
+            { extend: 'csv', text: 'CSV', exportOptions: exportOpts },
+            colvisSelector ? { extend: 'colvis', text: 'Columns', columns: colvisSelector, collectionLayout: 'two-column' } : { extend: 'colvis', text: 'Columns', collectionLayout: 'two-column' }
+          );
+
+          dtOptions.dom = "<'row align-items-center mb-2'<'col-sm-12 col-md-4'l><'col-sm-12 col-md-8 d-flex justify-content-md-end align-items-center flex-wrap'Bf>>rt<'row mt-2'<'col-md-6'i><'col-md-6'p>>";
+          dtOptions.buttons = buttonsList;
+        }
+
+        $('#dataTable-1').DataTable(dtOptions);
+
+        // sinkronisasi ceklis semua & tampil/sembunyikan tombol Delete
+        var syncBulkDeleteButton = function () {
+          var total = $('.row-checkbox').length;
+          var checked = $('.row-checkbox:checked').length;
+          $('.dt-bulk-delete-btn').toggleClass('d-none', checked === 0);
+          $('#selectAllRows').prop('checked', total > 0 && checked === total);
+        };
+
+        $(document).on('change', '#selectAllRows', function () {
+          $('.row-checkbox').prop('checked', this.checked);
+          syncBulkDeleteButton();
         });
+
+        $(document).on('change', '.row-checkbox', syncBulkDeleteButton);
       }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        // konfirmasi logout dengan SweetAlert
+        $(document).on('submit', '.js-logout-form', function (e) {
+          var form = this;
+          if (form.dataset.confirmed === '1') return;
+          e.preventDefault();
+
+          if (typeof Swal === 'undefined') {
+            if (confirm('Apakah Anda yakin ingin keluar dari sistem?')) {
+              form.dataset.confirmed = '1';
+              form.submit();
+            }
+            return;
+          }
+
+          Swal.fire({
+            title: 'Konfirmasi Logout',
+            text: 'Apakah Anda yakin ingin keluar dari sistem?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, Logout',
+            cancelButtonText: 'Batal'
+          }).then(function (result) {
+            if (result.isConfirmed) {
+              form.dataset.confirmed = '1';
+              form.submit();
+            }
+          });
+        });
+
+        // konfirmasi hapus data dengan SweetAlert
+        $(document).on('click', '.btn-delete', function () {
+          var url = $(this).data('url');
+          var name = $(this).data('name') || 'data ini';
+          var count = parseInt($(this).data('products-count') || 0, 10);
+          var warning = $(this).data('warning') || 'Tindakan ini tidak dapat dibatalkan.';
+
+          if (count > 0) {
+            if (typeof Swal !== 'undefined') {
+              Swal.fire({
+                icon: 'error',
+                title: 'Tidak Dapat Dihapus',
+                text: 'Data "' + name + '" sedang digunakan oleh ' + count + ' produk.'
+              });
+            } else {
+              alert('Data "' + name + '" sedang digunakan oleh ' + count + ' produk.');
+            }
+            return;
+          }
+
+          var submitDelete = function () {
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = url;
+
+            var csrf = document.createElement('input');
+            csrf.type = 'hidden';
+            csrf.name = '_token';
+            csrf.value = '{{ csrf_token() }}';
+
+            var method = document.createElement('input');
+            method.type = 'hidden';
+            method.name = '_method';
+            method.value = 'DELETE';
+
+            form.appendChild(csrf);
+            form.appendChild(method);
+            document.body.appendChild(form);
+            form.submit();
+          };
+
+          if (typeof Swal === 'undefined') {
+            if (confirm('Apakah Anda yakin ingin menghapus "' + name + '"?')) {
+              submitDelete();
+            }
+            return;
+          }
+
+          Swal.fire({
+            title: 'Hapus "' + name + '"?',
+            text: warning,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal'
+          }).then(function (result) {
+            if (result.isConfirmed) {
+              submitDelete();
+            }
+          });
+        });
+      });
+    </script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.custom-file-input').forEach(function (input) {
+          var wrapper = input.closest('.custom-file');
+          if (!wrapper || wrapper.dataset.dropzoneInit === '1') {
+            return;
+          }
+          wrapper.dataset.dropzoneInit = '1';
+
+          var label = wrapper.querySelector('.custom-file-label');
+          var defaultText = label ? label.textContent.trim() : 'Pilih file...';
+
+          input.addEventListener('change', function () {
+            if (!label) return;
+            label.textContent = (input.files && input.files.length) ? input.files[0].name : defaultText;
+          });
+
+          ['dragenter', 'dragover'].forEach(function (evtName) {
+            wrapper.addEventListener(evtName, function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              wrapper.classList.add('is-dragover');
+            });
+          });
+
+          ['dragleave', 'drop'].forEach(function (evtName) {
+            wrapper.addEventListener(evtName, function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              wrapper.classList.remove('is-dragover');
+            });
+          });
+
+          wrapper.addEventListener('drop', function (e) {
+            var files = e.dataTransfer ? e.dataTransfer.files : null;
+            if (!files || !files.length) {
+              return;
+            }
+            if (typeof DataTransfer !== 'undefined') {
+              var dt = new DataTransfer();
+              for (var i = 0; i < files.length; i++) {
+                dt.items.add(files[i]);
+                if (!input.multiple) break;
+              }
+              input.files = dt.files;
+            }
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+        });
+      });
     </script>
     <script src="js/apps.js"></script>
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-56159088-1"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-
-      function gtag()
-      {
-        dataLayer.push(arguments);
-      }
-      gtag('js', new Date());
-      gtag('config', 'UA-56159088-1');
-    </script>
   </body>
 </html>
