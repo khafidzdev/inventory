@@ -19,23 +19,23 @@ class AdminUserCrudTest extends TestCase
         parent::setUp();
 
         $this->admin = User::create([
-            'name' => 'Super Admin Test',
+            'nama' => 'Super Admin Test',
             'username' => 'admin_test',
             'email' => 'admintest@inventory.com',
             'password' => Hash::make('password123'),
-            'role' => 'super_admin',
-            'phone' => '081234567890',
-            'is_active' => true,
+            'peran' => 'super_admin',
+            'no_telepon' => '081234567890',
+            'aktif' => true,
         ]);
 
         $this->cashier = User::create([
-            'name' => 'Cashier Test',
+            'nama' => 'Cashier Test',
             'username' => 'cashier_test',
             'email' => 'cashiertest@inventory.com',
             'password' => Hash::make('password123'),
-            'role' => 'cashier',
-            'phone' => '089876543210',
-            'is_active' => true,
+            'peran' => 'cashier',
+            'no_telepon' => '089876543210',
+            'aktif' => true,
         ]);
     }
 
@@ -56,7 +56,7 @@ class AdminUserCrudTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('admin.users'));
 
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.Admin.User');
+        $response->assertViewIs('dashboards.Pengguna.Pengguna');
 
         // Super admin harus tidak ada di data users yang dikirim ke view
         $users = $response->viewData('users');
@@ -88,13 +88,13 @@ class AdminUserCrudTest extends TestCase
         $response->assertRedirect(route('admin.users'));
         $response->assertSessionHas('success');
 
-        $this->assertDatabaseHas('users', [
-            'name' => 'New Warehouse Staff',
+        $this->assertDatabaseHas('pengguna', [
+            'nama' => 'New Warehouse Staff',
             'username' => 'warehouse_staff1',
             'email' => 'warehouse@inventory.com',
-            'role' => 'warehouse_staff',
-            'phone' => '081122334455',
-            'is_active' => true,
+            'peran' => 'warehouse_staff',
+            'no_telepon' => '081122334455',
+            'aktif' => true,
         ]);
 
         $created = User::where('username', 'warehouse_staff1')->first();
@@ -157,8 +157,8 @@ class AdminUserCrudTest extends TestCase
         $response->assertSessionHas('success');
 
         $this->cashier->refresh();
-        $this->assertSame('Updated Cashier Name', $this->cashier->name);
-        $this->assertSame('081999999999', $this->cashier->phone);
+        $this->assertSame('Updated Cashier Name', $this->cashier->nama);
+        $this->assertSame('081999999999', $this->cashier->no_telepon);
         $this->assertTrue(Hash::check('password123', $this->cashier->password));
     }
 
@@ -192,7 +192,7 @@ class AdminUserCrudTest extends TestCase
 
         $response->assertRedirect(route('admin.users'));
         $this->cashier->refresh();
-        $this->assertFalse($this->cashier->is_active);
+        $this->assertFalse($this->cashier->aktif);
 
         // Reactivate user (is_active = '1')
         $response = $this->actingAs($this->admin)->put(route('admin.users.update', $this->cashier), [
@@ -205,25 +205,25 @@ class AdminUserCrudTest extends TestCase
 
         $response->assertRedirect(route('admin.users'));
         $this->cashier->refresh();
-        $this->assertTrue($this->cashier->is_active);
+        $this->assertTrue($this->cashier->aktif);
     }
 
     public function test_admin_can_delete_other_user(): void
     {
         $target = User::create([
-            'name' => 'To Be Deleted',
+            'nama' => 'To Be Deleted',
             'username' => 'delete_me',
             'email' => 'deleteme@inventory.com',
             'password' => Hash::make('password123'),
-            'role' => 'cashier',
-            'is_active' => true,
+            'peran' => 'cashier',
+            'aktif' => true,
         ]);
 
         $response = $this->actingAs($this->admin)->delete(route('admin.users.destroy', $target));
 
         $response->assertRedirect(route('admin.users'));
         $response->assertSessionHas('success');
-        $this->assertDatabaseMissing('users', ['id' => $target->id]);
+        $this->assertDatabaseMissing('pengguna', ['id' => $target->id]);
     }
 
     public function test_admin_cannot_delete_super_admin(): void
@@ -231,6 +231,6 @@ class AdminUserCrudTest extends TestCase
         $response = $this->actingAs($this->admin)->delete(route('admin.users.destroy', $this->admin));
 
         $response->assertSessionHas('error');
-        $this->assertDatabaseHas('users', ['id' => $this->admin->id]);
+        $this->assertDatabaseHas('pengguna', ['id' => $this->admin->id]);
     }
 }

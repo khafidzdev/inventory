@@ -25,13 +25,13 @@ class AuthTest extends TestCase
     public function test_admin_can_login_with_email_and_is_redirected_to_admin_dashboard(): void
     {
         $admin = User::create([
-            'name' => 'Administrator',
+            'nama' => 'Administrator',
             'username' => 'admin',
             'email' => 'admin@inventory.com',
             'password' => Hash::make('admin123'),
-            'role' => 'super_admin',
-            'phone' => '081234567890',
-            'is_active' => true,
+            'peran' => 'super_admin',
+            'no_telepon' => '081234567890',
+            'aktif' => true,
         ]);
 
         $response = $this->post('/login', [
@@ -44,19 +44,19 @@ class AuthTest extends TestCase
 
         $dashboardResponse = $this->actingAs($admin)->get('/admin/dashboard');
         $dashboardResponse->assertStatus(200);
-        $dashboardResponse->assertViewIs('dashboard.Admin.Dashboard');
+        $dashboardResponse->assertViewIs('dashboards.Admin.Dashboard');
     }
 
     public function test_non_admin_is_redirected_to_general_dashboard(): void
     {
         $staff = User::create([
-            'name' => 'Staff Gudang',
+            'nama' => 'Staff Gudang',
             'username' => 'staff',
             'email' => 'staff@inventory.com',
             'password' => Hash::make('staff123'),
-            'role' => 'warehouse_staff',
-            'phone' => '081234567891',
-            'is_active' => true,
+            'peran' => 'warehouse_staff',
+            'no_telepon' => '081234567891',
+            'aktif' => true,
         ]);
 
         $response = $this->post('/login', [
@@ -71,13 +71,13 @@ class AuthTest extends TestCase
     public function test_non_admin_cannot_access_admin_dashboard(): void
     {
         $cashier = User::create([
-            'name' => 'Kasir',
+            'nama' => 'Kasir',
             'username' => 'kasir',
             'email' => 'kasir@inventory.com',
             'password' => Hash::make('kasir123'),
-            'role' => 'cashier',
-            'phone' => '081234567892',
-            'is_active' => true,
+            'peran' => 'cashier',
+            'no_telepon' => '081234567892',
+            'aktif' => true,
         ]);
 
         $response = $this->actingAs($cashier)->get('/admin/dashboard');
@@ -89,13 +89,13 @@ class AuthTest extends TestCase
     public function test_inactive_user_cannot_login(): void
     {
         User::create([
-            'name' => 'Nonaktif',
+            'nama' => 'Nonaktif',
             'username' => 'nonaktif',
             'email' => 'nonaktif@inventory.com',
             'password' => Hash::make('password'),
-            'role' => 'super_admin',
-            'phone' => '081234567899',
-            'is_active' => false,
+            'peran' => 'super_admin',
+            'no_telepon' => '081234567899',
+            'aktif' => false,
         ]);
 
         $response = $this->post('/login', [
@@ -110,13 +110,13 @@ class AuthTest extends TestCase
     public function test_user_cannot_login_with_invalid_password(): void
     {
         User::create([
-            'name' => 'Administrator',
+            'nama' => 'Administrator',
             'username' => 'admin',
             'email' => 'admin@inventory.com',
             'password' => Hash::make('admin123'),
-            'role' => 'super_admin',
-            'phone' => '081234567890',
-            'is_active' => true,
+            'peran' => 'super_admin',
+            'no_telepon' => '081234567890',
+            'aktif' => true,
         ]);
 
         $response = $this->post('/login', [
@@ -131,13 +131,13 @@ class AuthTest extends TestCase
     public function test_user_can_logout(): void
     {
         $admin = User::create([
-            'name' => 'Administrator',
+            'nama' => 'Administrator',
             'username' => 'admin',
             'email' => 'admin@inventory.com',
             'password' => Hash::make('admin123'),
-            'role' => 'super_admin',
-            'phone' => '081234567890',
-            'is_active' => true,
+            'peran' => 'super_admin',
+            'no_telepon' => '081234567890',
+            'aktif' => true,
         ]);
 
         $response = $this->actingAs($admin)->post('/logout');
@@ -149,19 +149,28 @@ class AuthTest extends TestCase
     public function test_admin_can_access_admin_users_view(): void
     {
         $admin = User::create([
-            'name' => 'Administrator',
+            'nama' => 'Administrator',
             'username' => 'admin',
             'email' => 'admin@inventory.com',
             'password' => Hash::make('admin123'),
-            'role' => 'super_admin',
-            'phone' => '081234567890',
-            'is_active' => true,
+            'peran' => 'super_admin',
+            'no_telepon' => '081234567890',
+            'aktif' => true,
+        ]);
+
+        User::create([
+            'nama' => 'Kasir View Test',
+            'username' => 'kasir_view_test',
+            'email' => 'kasirview@inventory.com',
+            'password' => Hash::make('password123'),
+            'peran' => 'cashier',
+            'aktif' => true,
         ]);
 
         $response = $this->actingAs($admin)->get('/admin/users');
 
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.Admin.User');
+        $response->assertViewIs('dashboards.Pengguna.Pengguna');
         $response->assertSee('dataTable-1');
         $response->assertSee('No');
         $response->assertSee('Nama');
@@ -172,5 +181,52 @@ class AuthTest extends TestCase
         $response->assertSee('Action');
         $response->assertSee('Edit');
         $response->assertSee('Delete');
+    }
+
+    public function test_login_is_rate_limited_after_five_failed_attempts(): void
+    {
+        User::create([
+            'nama' => 'Kasir Aman',
+            'username' => 'kasir_aman',
+            'email' => 'kasiraman@inventory.com',
+            'password' => Hash::make('password123'),
+            'peran' => 'cashier',
+            'aktif' => true,
+        ]);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/login', [
+                'email' => 'kasiraman@inventory.com',
+                'password' => 'wrong-password',
+            ]);
+        }
+
+        $blockedResponse = $this->post('/login', [
+            'email' => 'kasiraman@inventory.com',
+            'password' => 'password123',
+        ]);
+
+        $this->assertGuest();
+        $blockedResponse->assertSessionHasErrors('email');
+    }
+
+    public function test_deactivated_logged_in_user_is_logged_out(): void
+    {
+        $user = User::create([
+            'nama' => 'Kasir Dinonaktifkan',
+            'username' => 'kasir_nonaktif',
+            'email' => 'kasirnonaktif@inventory.com',
+            'password' => Hash::make('password123'),
+            'peran' => 'cashier',
+            'aktif' => true,
+        ]);
+
+        $user->update(['aktif' => false]);
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $this->assertGuest();
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHasErrors('email');
     }
 }

@@ -23,30 +23,30 @@ class CategoryAndUnitCrudTest extends TestCase
         parent::setUp();
 
         $this->admin = User::create([
-            'name' => 'Admin Cat Test',
+            'nama' => 'Admin Cat Test',
             'username' => 'admin_cat',
             'email' => 'admincat@inventory.com',
             'password' => Hash::make('password123'),
-            'role' => 'super_admin',
-            'is_active' => true,
+            'peran' => 'super_admin',
+            'aktif' => true,
         ]);
 
         $this->staff = User::create([
-            'name' => 'Staff Cat Test',
+            'nama' => 'Staff Cat Test',
             'username' => 'staff_cat',
             'email' => 'staffcat@inventory.com',
             'password' => Hash::make('password123'),
-            'role' => 'warehouse_staff',
-            'is_active' => true,
+            'peran' => 'warehouse_staff',
+            'aktif' => true,
         ]);
 
         $this->cashier = User::create([
-            'name' => 'Cashier Cat Test',
+            'nama' => 'Cashier Cat Test',
             'username' => 'cashier_cat',
             'email' => 'cashiercat@inventory.com',
             'password' => Hash::make('password123'),
-            'role' => 'cashier',
-            'is_active' => true,
+            'peran' => 'cashier',
+            'aktif' => true,
         ]);
     }
 
@@ -56,15 +56,16 @@ class CategoryAndUnitCrudTest extends TestCase
     {
         $response = $this->actingAs($this->cashier)->get(route('categories.index'));
         $response->assertRedirect(route('dashboard'));
+        $response->assertSessionHas('error');
     }
 
     public function test_staff_and_admin_can_view_categories(): void
     {
-        $cat = Category::create(['code' => 'TEST', 'name' => 'Test Category']);
+        $cat = Category::create(['kode' => 'TEST', 'nama' => 'Test Category']);
 
         $responseAdmin = $this->actingAs($this->admin)->get(route('categories.index'));
         $responseAdmin->assertStatus(200);
-        $responseAdmin->assertViewIs('dashboard.Product.Category');
+        $responseAdmin->assertViewIs('dashboards.Kategori.Kategori');
         $responseAdmin->assertSee('Test Category');
 
         $responseStaff = $this->actingAs($this->staff)->get(route('categories.index'));
@@ -82,15 +83,15 @@ class CategoryAndUnitCrudTest extends TestCase
         $response->assertRedirect(route('categories.index'));
         $response->assertSessionHas('success');
 
-        $this->assertDatabaseHas('categories', [
-            'code' => 'OTM',
-            'name' => 'Otomotif',
+        $this->assertDatabaseHas('kategori', [
+            'kode' => 'OTM',
+            'nama' => 'Otomotif',
         ]);
     }
 
     public function test_admin_can_update_category(): void
     {
-        $cat = Category::create(['code' => 'FSH', 'name' => 'Fashion']);
+        $cat = Category::create(['kode' => 'FSH', 'nama' => 'Fashion']);
 
         $response = $this->actingAs($this->admin)->put(route('categories.update', $cat), [
             'code' => 'FSH-MOD',
@@ -101,42 +102,41 @@ class CategoryAndUnitCrudTest extends TestCase
         $response->assertSessionHas('success');
 
         $cat->refresh();
-        $this->assertSame('FSH-MOD', $cat->code);
-        $this->assertSame('Fashion & Pakaian', $cat->name);
+        $this->assertSame('FSH-MOD', $cat->kode);
+        $this->assertSame('Fashion & Pakaian', $cat->nama);
     }
 
     public function test_cannot_delete_category_in_use_by_products(): void
     {
-        $cat = Category::create(['code' => 'IN_USE', 'name' => 'Category In Use']);
-        $unit = Unit::create(['code' => 'PC1', 'name' => 'Pieces']);
+        $cat = Category::create(['kode' => 'IN_USE', 'nama' => 'Category In Use']);
+        $unit = Unit::create(['kode' => 'PC1', 'nama' => 'Pieces']);
 
         Product::create([
-            'category_id' => $cat->id,
-            'unit_id' => $unit->id,
+            'kategori_id' => $cat->id,
+            'satuan_id' => $unit->id,
             'sku' => 'SKU-IN-USE',
-            'name' => 'Product Connected',
-            'purchase_price' => 1000,
-            'selling_price' => 2000,
-            'stock' => 10,
-            'minimum_stock' => 1,
-            'is_active' => true,
+            'nama' => 'Product Connected',
+            'harga_beli' => 1000,
+            'harga_jual' => 2000,
+            'stok' => 10,
+            'aktif' => true,
         ]);
 
         $response = $this->actingAs($this->admin)->delete(route('categories.destroy', $cat));
 
         $response->assertSessionHas('error');
-        $this->assertDatabaseHas('categories', ['id' => $cat->id]);
+        $this->assertDatabaseHas('kategori', ['id' => $cat->id]);
     }
 
     public function test_can_delete_unused_category(): void
     {
-        $cat = Category::create(['code' => 'UNUSED', 'name' => 'Unused Category']);
+        $cat = Category::create(['kode' => 'UNUSED', 'nama' => 'Unused Category']);
 
         $response = $this->actingAs($this->admin)->delete(route('categories.destroy', $cat));
 
         $response->assertRedirect(route('categories.index'));
         $response->assertSessionHas('success');
-        $this->assertDatabaseMissing('categories', ['id' => $cat->id]);
+        $this->assertDatabaseMissing('kategori', ['id' => $cat->id]);
     }
 
     // --- UNIT TESTS ---
@@ -145,15 +145,16 @@ class CategoryAndUnitCrudTest extends TestCase
     {
         $response = $this->actingAs($this->cashier)->get(route('units.index'));
         $response->assertRedirect(route('dashboard'));
+        $response->assertSessionHas('error');
     }
 
     public function test_staff_and_admin_can_view_units(): void
     {
-        $unit = Unit::create(['code' => 'ROLL', 'name' => 'Roll']);
+        $unit = Unit::create(['kode' => 'ROLL', 'nama' => 'Roll']);
 
         $responseAdmin = $this->actingAs($this->admin)->get(route('units.index'));
         $responseAdmin->assertStatus(200);
-        $responseAdmin->assertViewIs('dashboard.Product.Unit');
+        $responseAdmin->assertViewIs('dashboards.Satuan.Satuan');
         $responseAdmin->assertSee('Roll');
 
         $responseStaff = $this->actingAs($this->staff)->get(route('units.index'));
@@ -171,15 +172,15 @@ class CategoryAndUnitCrudTest extends TestCase
         $response->assertRedirect(route('units.index'));
         $response->assertSessionHas('success');
 
-        $this->assertDatabaseHas('units', [
-            'code' => 'BTL',
-            'name' => 'Botol',
+        $this->assertDatabaseHas('satuan', [
+            'kode' => 'BTL',
+            'nama' => 'Botol',
         ]);
     }
 
     public function test_admin_can_update_unit(): void
     {
-        $unit = Unit::create(['code' => 'CAN', 'name' => 'Can']);
+        $unit = Unit::create(['kode' => 'CAN', 'nama' => 'Can']);
 
         $response = $this->actingAs($this->admin)->put(route('units.update', $unit), [
             'code' => 'KLG',
@@ -190,41 +191,40 @@ class CategoryAndUnitCrudTest extends TestCase
         $response->assertSessionHas('success');
 
         $unit->refresh();
-        $this->assertSame('KLG', $unit->code);
-        $this->assertSame('Kaleng', $unit->name);
+        $this->assertSame('KLG', $unit->kode);
+        $this->assertSame('Kaleng', $unit->nama);
     }
 
     public function test_cannot_delete_unit_in_use_by_products(): void
     {
-        $cat = Category::create(['code' => 'CAT1', 'name' => 'Cat 1']);
-        $unit = Unit::create(['code' => 'IN_USE_U', 'name' => 'Unit In Use']);
+        $cat = Category::create(['kode' => 'CAT1', 'nama' => 'Cat 1']);
+        $unit = Unit::create(['kode' => 'IN_USE_U', 'nama' => 'Unit In Use']);
 
         Product::create([
-            'category_id' => $cat->id,
-            'unit_id' => $unit->id,
+            'kategori_id' => $cat->id,
+            'satuan_id' => $unit->id,
             'sku' => 'SKU-UNIT-IN-USE',
-            'name' => 'Product With Unit',
-            'purchase_price' => 1000,
-            'selling_price' => 2000,
-            'stock' => 10,
-            'minimum_stock' => 1,
-            'is_active' => true,
+            'nama' => 'Product With Unit',
+            'harga_beli' => 1000,
+            'harga_jual' => 2000,
+            'stok' => 10,
+            'aktif' => true,
         ]);
 
         $response = $this->actingAs($this->admin)->delete(route('units.destroy', $unit));
 
         $response->assertSessionHas('error');
-        $this->assertDatabaseHas('units', ['id' => $unit->id]);
+        $this->assertDatabaseHas('satuan', ['id' => $unit->id]);
     }
 
     public function test_can_delete_unused_unit(): void
     {
-        $unit = Unit::create(['code' => 'UNUSED_U', 'name' => 'Unused Unit']);
+        $unit = Unit::create(['kode' => 'UNUSED_U', 'nama' => 'Unused Unit']);
 
         $response = $this->actingAs($this->admin)->delete(route('units.destroy', $unit));
 
         $response->assertRedirect(route('units.index'));
         $response->assertSessionHas('success');
-        $this->assertDatabaseMissing('units', ['id' => $unit->id]);
+        $this->assertDatabaseMissing('satuan', ['id' => $unit->id]);
     }
 }

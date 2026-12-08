@@ -27,40 +27,40 @@ class ProductCrudTest extends TestCase
         parent::setUp();
 
         $this->admin = User::create([
-            'name' => 'Admin Product Test',
+            'nama' => 'Admin Product Test',
             'username' => 'admin_product',
             'email' => 'adminprod@inventory.com',
             'password' => Hash::make('password123'),
-            'role' => 'super_admin',
-            'is_active' => true,
+            'peran' => 'super_admin',
+            'aktif' => true,
         ]);
 
         $this->staff = User::create([
-            'name' => 'Staff Product Test',
+            'nama' => 'Staff Product Test',
             'username' => 'staff_product',
             'email' => 'staffprod@inventory.com',
             'password' => Hash::make('password123'),
-            'role' => 'warehouse_staff',
-            'is_active' => true,
+            'peran' => 'warehouse_staff',
+            'aktif' => true,
         ]);
 
         $this->cashier = User::create([
-            'name' => 'Cashier Test',
+            'nama' => 'Cashier Test',
             'username' => 'cashier_product',
             'email' => 'cashierprod@inventory.com',
             'password' => Hash::make('password123'),
-            'role' => 'cashier',
-            'is_active' => true,
+            'peran' => 'cashier',
+            'aktif' => true,
         ]);
 
         $this->category = Category::create([
-            'code' => 'ELC',
-            'name' => 'Electronics',
+            'kode' => 'ELC',
+            'nama' => 'Electronics',
         ]);
 
         $this->unit = Unit::create([
-            'code' => 'PCS',
-            'name' => 'Pieces',
+            'kode' => 'PCS',
+            'nama' => 'Pieces',
         ]);
     }
 
@@ -70,31 +70,29 @@ class ProductCrudTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function test_cashier_cannot_access_products(): void
+    public function test_cashier_can_access_products(): void
     {
         $response = $this->actingAs($this->cashier)->get(route('products.index'));
-        $response->assertRedirect(route('dashboard'));
-        $response->assertSessionHas('error');
+        $response->assertStatus(200);
+        $response->assertViewIs('dashboards.Barang.Barang');
     }
 
     public function test_admin_can_view_products(): void
     {
         Product::create([
-            'category_id' => $this->category->id,
-            'unit_id' => $this->unit->id,
+            'kategori_id' => $this->category->id,
+            'satuan_id' => $this->unit->id,
             'sku' => 'SKU-001',
-            'barcode' => '8990001',
-            'name' => 'Wireless Keyboard',
-            'purchase_price' => 100000,
-            'selling_price' => 150000,
-            'stock' => 20,
-            'minimum_stock' => 5,
-            'is_active' => true,
+            'nama' => 'Wireless Keyboard',
+            'harga_beli' => 100000,
+            'harga_jual' => 150000,
+            'stok' => 20,
+            'aktif' => true,
         ]);
 
         $response = $this->actingAs($this->admin)->get(route('products.index'));
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.Product.Product');
+        $response->assertViewIs('dashboards.Barang.Barang');
         $response->assertSee('Wireless Keyboard');
         $response->assertSee('SKU-001');
     }
@@ -103,7 +101,7 @@ class ProductCrudTest extends TestCase
     {
         $response = $this->actingAs($this->staff)->get(route('products.index'));
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.Product.Product');
+        $response->assertViewIs('dashboards.Barang.Barang');
     }
 
     public function test_petugas_staff_can_create_product_with_image_and_stock(): void
@@ -115,32 +113,29 @@ class ProductCrudTest extends TestCase
             'category_id' => $this->category->id,
             'unit_id' => $this->unit->id,
             'sku' => 'PRD-NEW-01',
-            'barcode' => '8990002',
             'name' => 'Gaming Mouse',
             'image' => $file,
             'purchase_price' => 200000,
             'selling_price' => 275000,
             'stock' => 15,
-            'minimum_stock' => 5,
             'is_active' => '1',
         ]);
 
         $response->assertRedirect(route('products.index'));
         $response->assertSessionHas('success');
 
-        $this->assertDatabaseHas('products', [
+        $this->assertDatabaseHas('barang', [
             'sku' => 'PRD-NEW-01',
-            'name' => 'Gaming Mouse',
-            'purchase_price' => 200000,
-            'selling_price' => 275000,
-            'stock' => 15,
-            'minimum_stock' => 5,
-            'is_active' => true,
+            'nama' => 'Gaming Mouse',
+            'harga_beli' => 200000,
+            'harga_jual' => 275000,
+            'stok' => 15,
+            'aktif' => true,
         ]);
 
         $product = Product::where('sku', 'PRD-NEW-01')->first();
-        $this->assertNotNull($product->image);
-        Storage::disk('public')->assertExists($product->image);
+        $this->assertNotNull($product->gambar);
+        Storage::disk('public')->assertExists($product->gambar);
     }
 
     public function test_admin_can_update_product_stock_and_image(): void
@@ -148,15 +143,14 @@ class ProductCrudTest extends TestCase
         Storage::fake('public');
 
         $product = Product::create([
-            'category_id' => $this->category->id,
-            'unit_id' => $this->unit->id,
+            'kategori_id' => $this->category->id,
+            'satuan_id' => $this->unit->id,
             'sku' => 'PRD-UPDATE',
-            'name' => 'Old Product Name',
-            'purchase_price' => 50000,
-            'selling_price' => 70000,
-            'stock' => 10,
-            'minimum_stock' => 2,
-            'is_active' => true,
+            'nama' => 'Old Product Name',
+            'harga_beli' => 50000,
+            'harga_jual' => 70000,
+            'stok' => 10,
+            'aktif' => true,
         ]);
 
         $newImage = UploadedFile::fake()->image('new-image.png');
@@ -170,7 +164,6 @@ class ProductCrudTest extends TestCase
             'purchase_price' => 55000,
             'selling_price' => 80000,
             'stock' => 30,
-            'minimum_stock' => 5,
             'is_active' => '0',
         ]);
 
@@ -178,35 +171,38 @@ class ProductCrudTest extends TestCase
         $response->assertSessionHas('success');
 
         $product->refresh();
-        $this->assertSame('Updated Product Name', $product->name);
-        $this->assertSame('55000.00', (string) $product->purchase_price);
-        $this->assertSame('80000.00', (string) $product->selling_price);
-        $this->assertSame(30, $product->stock);
-        $this->assertFalse($product->is_active);
-        $this->assertNotNull($product->image);
-        Storage::disk('public')->assertExists($product->image);
+        $this->assertSame('Updated Product Name', $product->nama);
+        $this->assertSame('55000.00', (string) $product->harga_beli);
+        $this->assertSame('80000.00', (string) $product->harga_jual);
+        $this->assertSame(30, $product->stok);
+        $this->assertFalse($product->aktif);
+        $this->assertNotNull($product->gambar);
+        Storage::disk('public')->assertExists($product->gambar);
     }
 
-    public function test_petugas_staff_can_delete_product(): void
+    public function test_admin_can_delete_product_and_staff_cannot(): void
     {
         $product = Product::create([
-            'category_id' => $this->category->id,
-            'unit_id' => $this->unit->id,
+            'kategori_id' => $this->category->id,
+            'satuan_id' => $this->unit->id,
             'sku' => 'PRD-DELETE',
-            'name' => 'Product to Delete',
-            'purchase_price' => 10000,
-            'selling_price' => 15000,
-            'stock' => 5,
-            'minimum_stock' => 1,
-            'is_active' => true,
+            'nama' => 'Product to Delete',
+            'harga_beli' => 10000,
+            'harga_jual' => 15000,
+            'stok' => 5,
+            'aktif' => true,
         ]);
 
-        $response = $this->actingAs($this->staff)->delete(route('products.destroy', $product));
+        $this->actingAs($this->staff)
+            ->delete(route('products.destroy', $product))
+            ->assertRedirect(route('dashboard'));
+
+        $response = $this->actingAs($this->admin)->delete(route('products.destroy', $product));
 
         $response->assertRedirect(route('products.index'));
         $response->assertSessionHas('success');
 
-        $this->assertDatabaseMissing('products', [
+        $this->assertDatabaseMissing('barang', [
             'id' => $product->id,
         ]);
     }
@@ -214,15 +210,14 @@ class ProductCrudTest extends TestCase
     public function test_product_validation_prevents_duplicate_sku(): void
     {
         Product::create([
-            'category_id' => $this->category->id,
-            'unit_id' => $this->unit->id,
+            'kategori_id' => $this->category->id,
+            'satuan_id' => $this->unit->id,
             'sku' => 'SKU-DUPLICATE',
-            'name' => 'Existing Product',
-            'purchase_price' => 10000,
-            'selling_price' => 15000,
-            'stock' => 10,
-            'minimum_stock' => 1,
-            'is_active' => true,
+            'nama' => 'Existing Product',
+            'harga_beli' => 10000,
+            'harga_jual' => 15000,
+            'stok' => 10,
+            'aktif' => true,
         ]);
 
         $response = $this->actingAs($this->staff)->post(route('products.store'), [
@@ -233,7 +228,6 @@ class ProductCrudTest extends TestCase
             'purchase_price' => 20000,
             'selling_price' => 30000,
             'stock' => 5,
-            'minimum_stock' => 1,
             'is_active' => '1',
         ]);
 
