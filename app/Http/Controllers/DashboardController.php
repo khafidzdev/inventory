@@ -56,14 +56,11 @@ class DashboardController extends Controller
                 ->whereYear('created_at', now()->year)
                 ->count();
 
-            $myMonthlySales = [];
-            $year = now()->year;
-            for ($m = 1; $m <= 12; $m++) {
-                $myMonthlySales[] = (float) Transaction::where('pengguna_id', $user->id)
-                    ->whereYear('created_at', $year)
-                    ->whereMonth('created_at', $m)
-                    ->sum('total');
-            }
+            $myMonthlySales = $this->monthlyTotals(
+                Transaction::where('pengguna_id', $user->id),
+                'created_at',
+                now()->year
+            );
 
             return view('dashboards.Kasir.Dashboard', compact(
                 'totalProducts',
@@ -90,13 +87,11 @@ class DashboardController extends Controller
         $totalCategories = Category::count();
         $totalPurchaseInvoices = Purchase::count();
 
-        $monthlyPurchases = [];
-        $year = now()->year;
-        for ($m = 1; $m <= 12; $m++) {
-            $monthlyPurchases[] = (float) Purchase::whereYear('tanggal_pembelian', $year)
-                ->whereMonth('tanggal_pembelian', $m)
-                ->sum('total');
-        }
+        $monthlyPurchases = $this->monthlyTotals(
+            Purchase::query(),
+            'tanggal_pembelian',
+            now()->year
+        );
 
         $recentPurchases = Purchase::with('supplier')
             ->latest('tanggal_pembelian')
@@ -173,17 +168,9 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
-        $monthlySales = [];
-        $monthlyPurchases = [];
         $year = now()->year;
-        for ($m = 1; $m <= 12; $m++) {
-            $monthlySales[] = (float) Transaction::whereYear('created_at', $year)
-                ->whereMonth('created_at', $m)
-                ->sum('total');
-            $monthlyPurchases[] = (float) Purchase::whereYear('tanggal_pembelian', $year)
-                ->whereMonth('tanggal_pembelian', $m)
-                ->sum('total');
-        }
+        $monthlySales = $this->monthlyTotals(Transaction::query(), 'created_at', $year);
+        $monthlyPurchases = $this->monthlyTotals(Purchase::query(), 'tanggal_pembelian', $year);
 
         return view('dashboards.Admin.Dashboard', compact(
             'totalProducts',
@@ -239,5 +226,25 @@ class DashboardController extends Controller
             'paid_sales' => $paidSales,
             'expected_cash' => $expectedCash,
         ];
+    }
+
+    /**
+     * Aggregate monthly totals in a single GROUP BY query instead of 12 queries.
+     *
+     * @return list<float>
+     */
+    private function monthlyTotals($query, string $dateColumn, int $year): array
+    {
+        $rows = $query->whereYear($dateColumn, $year)
+            ->selectRaw("MONTH({$dateColumn}) as month_num, SUM(total) as total_amount")
+            ->groupByRaw("MONTH({$dateColumn})")
+            ->pluck('total_amount', 'month_num');
+
+        $totals = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $totals[] = (float) ($rows[$m] ?? 0);
+        }
+
+        return $totals;
     }
 }
