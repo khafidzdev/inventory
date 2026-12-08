@@ -11,15 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('pengguna', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->string('name', 150);
+            $table->string('nama', 150);
             $table->string('username', 50)->unique();
             $table->string('email', 100)->unique();
             $table->string('password', 255);
-            $table->enum('role', ['super_admin', 'warehouse_staff', 'cashier'])->default('cashier');
-            $table->string('phone', 20)->nullable();
-            $table->boolean('is_active')->default(true);
+            $table->enum('peran', ['super_admin', 'warehouse_staff', 'cashier'])->default('cashier');
+            $table->string('no_telepon', 20)->nullable();
+            $table->boolean('aktif')->default(true);
             $table->rememberToken();
             $table->timestamps();
         });
@@ -45,8 +45,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('pengguna');
     }
 };

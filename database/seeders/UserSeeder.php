@@ -8,49 +8,42 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // Super Admin
         User::firstOrCreate(
             ['username' => 'admin'],
             [
-                'name' => 'Administrator',
+                'nama' => 'Administrator',
                 'email' => 'admin@inventory.com',
                 'password' => Hash::make('admin123'),
-                'role' => 'super_admin',
-                'phone' => '081234567890',
-                'is_active' => true,
+                'peran' => 'super_admin',
+                'no_telepon' => '081234567890',
+                'aktif' => true,
             ]
         );
 
-        // Warehouse Staff
         User::firstOrCreate(
             ['username' => 'staff'],
             [
-                'name' => 'Staff Gudang',
+                'nama' => 'Staff Gudang',
                 'email' => 'staff@inventory.com',
                 'password' => Hash::make('staff123'),
-                'role' => 'warehouse_staff',
-                'phone' => '081234567891',
-                'is_active' => true,
+                'peran' => 'warehouse_staff',
+                'no_telepon' => '081234567891',
+                'aktif' => true,
             ]
         );
 
-        // Cashier
         User::firstOrCreate(
             ['username' => 'kasir'],
             [
-                'name' => 'Kasir',
+                'nama' => 'Kasir',
                 'email' => 'kasir@inventory.com',
                 'password' => Hash::make('kasir123'),
-                'role' => 'cashier',
-                'phone' => '081234567892',
-                'is_active' => true,
+                'peran' => 'cashier',
+                'no_telepon' => '081234567892',
+                'aktif' => true,
             ]
         );
     }
 }
-

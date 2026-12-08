@@ -9,88 +9,78 @@ use Illuminate\Database\Seeder;
 
 class InventorySeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // Default Categories
         $electronics = Category::firstOrCreate(
-            ['code' => 'ELC'],
-            ['name' => 'Elektronik']
+            ['kode' => 'ELC'],
+            ['nama' => 'Elektronik']
         );
 
         $stationery = Category::firstOrCreate(
-            ['code' => 'ATK'],
-            ['name' => 'Alat Tulis Kantor']
+            ['kode' => 'ATK'],
+            ['nama' => 'Alat Tulis Kantor']
         );
 
         $food = Category::firstOrCreate(
-            ['code' => 'FNB'],
-            ['name' => 'Makanan & Minuman']
+            ['kode' => 'FNB'],
+            ['nama' => 'Makanan & Minuman']
         );
 
-        // Default Units
         $pcs = Unit::firstOrCreate(
-            ['code' => 'PCS'],
-            ['name' => 'Pieces']
+            ['kode' => 'PCS'],
+            ['nama' => 'Pieces']
         );
 
         $box = Unit::firstOrCreate(
-            ['code' => 'BOX'],
-            ['name' => 'Box']
+            ['kode' => 'BOX'],
+            ['nama' => 'Box']
         );
 
         $pack = Unit::firstOrCreate(
-            ['code' => 'PCK'],
-            ['name' => 'Pack']
+            ['kode' => 'PCK'],
+            ['nama' => 'Pack']
         );
 
-        // Sample Products
         Product::firstOrCreate(
             ['sku' => 'PRD-001'],
             [
-                'category_id' => $electronics->id,
-                'unit_id' => $pcs->id,
-                'barcode' => '899123456001',
-                'name' => 'Mouse Wireless Logitech M170',
-                'purchase_price' => 120000,
-                'selling_price' => 165000,
-                'stock' => 25,
-                'minimum_stock' => 5,
-                'is_active' => true,
+                'kategori_id' => $electronics->id,
+                'satuan_id' => $pcs->id,
+                'kode' => 'BR0001',
+                'nama' => 'Mouse Wireless Logitech M170',
+                'harga_beli' => 120000,
+                'harga_jual' => 165000,
+                'stok' => 25,
+                'aktif' => true,
             ]
         );
 
         Product::firstOrCreate(
             ['sku' => 'PRD-002'],
             [
-                'category_id' => $stationery->id,
-                'unit_id' => $box->id,
-                'barcode' => '899123456002',
-                'name' => 'Kertas HVS A4 75gsm PaperOne',
-                'purchase_price' => 45000,
-                'selling_price' => 55000,
-                'stock' => 50,
-                'minimum_stock' => 10,
-                'is_active' => true,
+                'kategori_id' => $stationery->id,
+                'satuan_id' => $box->id,
+                'kode' => 'BR0002',
+                'nama' => 'Kertas HVS A4 75gsm PaperOne',
+                'harga_beli' => 45000,
+                'harga_jual' => 55000,
+                'stok' => 50,
+                'aktif' => true,
             ]
         );
 
         Product::firstOrCreate(
             ['sku' => 'PRD-003'],
             [
-                'category_id' => $food->id,
-                'unit_id' => $pack->id,
-                'barcode' => '899123456003',
-                'name' => 'Kopi Arabika Gayo 250gr',
-                'purchase_price' => 60000,
-                'selling_price' => 85000,
-                'stock' => 15,
-                'minimum_stock' => 3,
-                'is_active' => true,
+                'kategori_id' => $food->id,
+                'satuan_id' => $pack->id,
+                'kode' => 'BR0003',
+                'nama' => 'Kopi Arabika Gayo 250gr',
+                'harga_beli' => 60000,
+                'harga_jual' => 85000,
+                'stok' => 15,
+                'aktif' => true,
             ]
         );
     }
 }
-

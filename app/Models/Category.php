@@ -11,17 +11,17 @@ class Category extends Model
 {
     use HasFactory, HasUuids;
 
+    protected $table = 'kategori';
     protected $keyType = 'string';
     public $incrementing = false;
 
     protected $fillable = [
-        'code',
-        'name',
+        'kode',
+        'nama',
     ];
 
     public function products(): HasMany
     {
-        return $this->hasMany(Product::class);
+        return $this->hasMany(Product::class, 'kategori_id');
     }
 }
-

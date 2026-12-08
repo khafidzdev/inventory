@@ -11,17 +11,17 @@ class Unit extends Model
 {
     use HasFactory, HasUuids;
 
+    protected $table = 'satuan';
     protected $keyType = 'string';
     public $incrementing = false;
 
     protected $fillable = [
-        'name',
-        'code',
+        'nama',
+        'kode',
     ];
 
     public function products(): HasMany
     {
-        return $this->hasMany(Product::class);
+        return $this->hasMany(Product::class, 'satuan_id');
     }
 }
-
