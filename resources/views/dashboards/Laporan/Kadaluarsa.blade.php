@@ -7,9 +7,6 @@
             <div class="col-12">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h2 class="mb-0 page-title font-weight-bold" style="color: #1b68ff;">Laporan Item Kedaluwarsa</h2>
-                <button type="button" class="btn btn-primary no-print" onclick="window.print()">
-                  <i class="fe fe-printer fe-12 mr-1"></i>Cetak
-                </button>
               </div>
 
               <!-- Filter Otomatis -->
@@ -93,7 +90,7 @@
                 <div class="card-body">
                   <h5 class="card-title font-weight-bold mb-3">Daftar Barang Kadaluarsa</h5>
                   <div class="table-responsive">
-                    <table class="table table-bordered datatables" id="dataTable-1">
+                    <table class="table table-bordered datatables" id="dataTable-1" data-report-export="1">
                       <thead class="thead-light">
                         <tr>
                           <th style="width: 50px;" class="text-center">No</th>

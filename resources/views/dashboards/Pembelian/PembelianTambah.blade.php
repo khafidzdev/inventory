@@ -119,7 +119,7 @@
 
                     <div class="border-top mt-4 pt-3 d-flex justify-content-end">
                       <a href="{{ route('purchases.index') }}" class="btn btn-secondary mr-2">Batal</a>
-                      <button type="submit" class="btn btn-primary">Simpan Pembelian</button>
+                      <button type="submit" class="btn btn-primary">Simpan</button>
                     </div>
                   </form>
                 </div>

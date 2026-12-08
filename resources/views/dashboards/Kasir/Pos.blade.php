@@ -66,6 +66,11 @@
                       </option>
                     @endforeach
                   </select>
+                  <div class="input-group-append">
+                    <button type="button" class="btn bg-white border text-muted shadow-none" style="border-color: #ced4da;" data-toggle="modal" data-target="#addCustomerModal" title="Tambah Pelanggan Baru" aria-label="Tambah Pelanggan Baru">
+                      <i class="fe fe-user-plus"></i>
+                    </button>
+                  </div>
                 </div>
               </div>
               <div class="col-md-7">
@@ -263,6 +268,45 @@
   </div>
   @endif
 </main>
+
+<!-- Modal Tambah Pelanggan Cepat -->
+<div class="modal fade no-print" id="addCustomerModal" tabindex="-1" role="dialog" aria-labelledby="addCustomerModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title font-weight-bold" id="addCustomerModalLabel">Tambah Pelanggan</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="quickAddCustomerForm">
+        <div class="modal-body">
+          <div id="quickCustomerError" class="alert alert-danger d-none py-2 small"></div>
+          <div class="form-group">
+            <label for="quickCustomerName">Nama Pelanggan <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="quickCustomerName" name="name" required placeholder="Contoh: Budi Santoso">
+          </div>
+          <div class="form-group">
+            <label for="quickCustomerPhone">No. Telepon</label>
+            <input type="text" class="form-control" id="quickCustomerPhone" name="phone" placeholder="08xxxxxxxxxx">
+          </div>
+          <div class="form-group">
+            <label for="quickCustomerEmail">Email</label>
+            <input type="email" class="form-control" id="quickCustomerEmail" name="email" placeholder="opsional@email.com">
+          </div>
+          <div class="form-group mb-0">
+            <label for="quickCustomerAddress">Alamat</label>
+            <textarea class="form-control" id="quickCustomerAddress" name="address" rows="2" placeholder="Alamat (opsional)"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="quickCustomerSaveBtn">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 
 <script>
   let cart = [];
@@ -511,6 +555,60 @@
       const card = match.querySelector('.pos-product-card');
       if (card) addToCartFromElement(card);
       this.value = '';
+    }
+  });
+
+  // Tambah pelanggan langsung via modal
+  document.getElementById('quickAddCustomerForm')?.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const errorBox = document.getElementById('quickCustomerError');
+    const saveBtn = document.getElementById('quickCustomerSaveBtn');
+    errorBox.classList.add('d-none');
+    errorBox.textContent = '';
+    saveBtn.disabled = true;
+
+    try {
+      const response = await fetch(@json(route('customers.store')), {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': @json(csrf_token()),
+        },
+        body: JSON.stringify({
+          name: document.getElementById('quickCustomerName').value.trim(),
+          phone: document.getElementById('quickCustomerPhone').value.trim() || null,
+          email: document.getElementById('quickCustomerEmail').value.trim() || null,
+          address: document.getElementById('quickCustomerAddress').value.trim() || null,
+          is_active: '1',
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        const firstErr = data.errors ? Object.values(data.errors).flat()[0] : (data.message || 'Gagal menyimpan pelanggan.');
+        errorBox.textContent = firstErr;
+        errorBox.classList.remove('d-none');
+        return;
+      }
+
+      if (data.customer) {
+        const select = document.getElementById('customer_id');
+        const label = data.customer.nama + (data.customer.no_telepon ? ' (' + data.customer.no_telepon + ')' : '');
+        const option = new Option(label, data.customer.id, true, true);
+        select.add(option);
+        select.value = data.customer.id;
+      }
+
+      this.reset();
+      if (window.jQuery) {
+        window.jQuery('#addCustomerModal').modal('hide');
+      }
+    } catch (err) {
+      errorBox.textContent = 'Terjadi kesalahan jaringan. Silakan coba lagi.';
+      errorBox.classList.remove('d-none');
+    } finally {
+      saveBtn.disabled = false;
     }
   });
 </script>

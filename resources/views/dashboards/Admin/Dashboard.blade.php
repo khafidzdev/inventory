@@ -278,7 +278,7 @@
                     </div>
                     <div class="card-body">
                       <div class="table-responsive">
-                        <table class="table table-bordered table-hover datatables" id="dataTable-1">
+                        <table class="table table-bordered table-hover datatables" id="dataTable-1" data-no-export="1">
                           <thead class="thead-light">
                             <tr>
                               <th>Invoice</th>

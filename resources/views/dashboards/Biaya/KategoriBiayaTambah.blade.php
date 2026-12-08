@@ -7,9 +7,6 @@
             <div class="col-12">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h2 class="mb-0 page-title font-weight-bold" style="color: #1b68ff;">Tambah Kategori Biaya</h2>
-                <a href="{{ route('expense-categories.index') }}" class="btn btn-secondary">
-                  <i class="fe fe-arrow-left fe-12 mr-1"></i>Kembali
-                </a>
               </div>
 
               @if($errors->any())
@@ -40,9 +37,10 @@
                         <label class="custom-control-label" for="is_active">Aktif</label>
                       </div>
                     </div>
-                    <button type="submit" class="btn btn-primary">
-                      <i class="fe fe-save fe-12 mr-1"></i>Simpan Kategori
-                    </button>
+                    <div class="border-top mt-4 pt-3 d-flex justify-content-end">
+                      <a href="{{ route('expense-categories.index') }}" class="btn btn-secondary mr-2">Batal</a>
+                      <button type="submit" class="btn btn-primary">Simpan</button>
+                    </div>
                   </form>
                 </div>
               </div>

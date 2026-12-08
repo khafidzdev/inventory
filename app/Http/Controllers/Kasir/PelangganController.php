@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Kasir;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -28,11 +29,11 @@ class PelangganController extends Controller
     }
 
     // simpan pelanggan baru
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $this->validateCustomer($request);
 
-        Customer::create([
+        $customer = Customer::create([
             'kode' => ! empty($validated['code']) ? strtoupper($validated['code']) : $this->generateNextCode(),
             'nama' => $validated['name'],
             'no_telepon' => $validated['phone'] ?? null,
@@ -40,6 +41,18 @@ class PelangganController extends Controller
             'alamat' => $validated['address'] ?? null,
             'aktif' => (bool) $validated['is_active'],
         ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Pelanggan berhasil ditambahkan.',
+                'customer' => [
+                    'id' => $customer->id,
+                    'kode' => $customer->kode,
+                    'nama' => $customer->nama,
+                    'no_telepon' => $customer->no_telepon,
+                ],
+            ], 201);
+        }
 
         return redirect()->route('customers.index')->with('success', 'Pelanggan berhasil ditambahkan.');
     }

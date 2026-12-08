@@ -341,6 +341,8 @@
     <script>
       if ($('#dataTable-1').length) {
         var bulkDeleteUrl = $('#dataTable-1').data('bulk-delete-url');
+        var noExport = Boolean($('#dataTable-1').data('no-export'));
+        var reportExport = Boolean($('#dataTable-1').data('report-export'));
         var hasCheckboxCol = $('#dataTable-1 thead th').first().find('#selectAllRows').length > 0;
         var lastHeader = $('#dataTable-1 thead th').last().text().trim().toLowerCase();
         var hasActionCol = (lastHeader === 'action' || lastHeader === 'aksi');
@@ -438,17 +440,31 @@
             });
           }
 
-          buttonsList.push(
-            { extend: 'copy', text: 'Copy', exportOptions: exportOpts },
-            { extend: 'excel', text: 'Excel', exportOptions: exportOpts },
-            { extend: 'pdf', text: 'PDF', exportOptions: exportOpts },
-            { extend: 'print', text: 'Print', exportOptions: exportOpts },
-            { extend: 'csv', text: 'CSV', exportOptions: exportOpts },
-            colvisSelector ? { extend: 'colvis', text: 'Columns', columns: colvisSelector, collectionLayout: 'two-column' } : { extend: 'colvis', text: 'Columns', collectionLayout: 'two-column' }
-          );
+          if (reportExport) {
+            buttonsList.push({
+              extend: 'collection',
+              text: '<i class="fe fe-menu fe-12 mr-1"></i>Export',
+              className: 'btn-primary',
+              buttons: [
+                { extend: 'excel', text: '<i class="fe fe-file-text fe-12 mr-2 text-success"></i>Excel', exportOptions: exportOpts },
+                { extend: 'pdf', text: '<i class="fe fe-file fe-12 mr-2 text-danger"></i>PDF', exportOptions: exportOpts }
+              ]
+            });
+          } else if (!noExport) {
+            buttonsList.push(
+              { extend: 'copy', text: 'Copy', exportOptions: exportOpts },
+              { extend: 'excel', text: 'Excel', exportOptions: exportOpts },
+              { extend: 'pdf', text: 'PDF', exportOptions: exportOpts },
+              { extend: 'print', text: 'Print', exportOptions: exportOpts },
+              { extend: 'csv', text: 'CSV', exportOptions: exportOpts },
+              colvisSelector ? { extend: 'colvis', text: 'Columns', columns: colvisSelector, collectionLayout: 'two-column' } : { extend: 'colvis', text: 'Columns', collectionLayout: 'two-column' }
+            );
+          }
 
-          dtOptions.dom = "<'row align-items-center mb-2'<'col-sm-12 col-md-4'l><'col-sm-12 col-md-8 d-flex justify-content-md-end align-items-center flex-wrap'Bf>>rt<'row mt-2'<'col-md-6'i><'col-md-6'p>>";
-          dtOptions.buttons = buttonsList;
+          if (buttonsList.length) {
+            dtOptions.dom = "<'row align-items-center mb-2'<'col-sm-12 col-md-4'l><'col-sm-12 col-md-8 d-flex justify-content-md-end align-items-center flex-wrap'Bf>>rt<'row mt-2'<'col-md-6'i><'col-md-6'p>>";
+            dtOptions.buttons = buttonsList;
+          }
         }
 
         $('#dataTable-1').DataTable(dtOptions);

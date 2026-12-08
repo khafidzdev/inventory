@@ -188,7 +188,7 @@ class PenjualanController extends Controller
 
         $transactions = $query->orderBy('created_at', 'desc')->get();
         $customers = Customer::orderBy('nama')->get(['id', 'nama']);
-        $users = User::orderBy('nama')->get(['id', 'nama']);
+        $users = User::whereIn('peran', ['super_admin', 'cashier'])->orderBy('nama')->get(['id', 'nama']);
         $todaySalesQuery = Transaction::whereDate('created_at', today());
         if ($request->user()?->isCashier()) {
             $todaySalesQuery->where('pengguna_id', $request->user()->id);

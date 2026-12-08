@@ -191,28 +191,22 @@ class ReportController extends Controller
     // tampilkan laporan shift kasir
     public function shifts(Request $request): View
     {
-        [$startDate, $endDate] = $this->resolveDateRange($request);
+        $date = $request->filled('date')
+            ? Carbon::parse($request->input('date'))->toDateString()
+            : today()->toDateString();
 
         $query = CashierShift::with('user')
-            ->whereBetween('waktu_mulai', [
-                $startDate->copy()->startOfDay(),
-                $endDate->copy()->endOfDay(),
-            ]);
+            ->whereDate('waktu_mulai', $date);
 
         if ($request->user()?->isCashier()) {
             $query->where('pengguna_id', $request->user()->id);
-        } elseif ($request->filled('user_id')) {
-            $query->where('pengguna_id', $request->string('user_id')->toString());
         }
 
         $shifts = $query->orderBy('waktu_mulai', 'desc')->get();
-        $cashiers = User::whereIn('peran', ['cashier', 'super_admin'])->orderBy('nama')->get(['id', 'nama']);
 
         return view('dashboards.Laporan.Shift', [
             'shifts' => $shifts,
-            'cashiers' => $cashiers,
-            'startDate' => $startDate->toDateString(),
-            'endDate' => $endDate->toDateString(),
+            'date' => $date,
         ]);
     }
 
