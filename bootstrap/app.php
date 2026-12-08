@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,8 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
+            'active' => \App\Http\Middleware\EnsureUserIsActive::class,
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'staff_or_admin' => \App\Http\Middleware\StaffOrAdminMiddleware::class,
+            'cashier_or_admin' => \App\Http\Middleware\CashierOrAdminMiddleware::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
@@ -24,4 +27,22 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->respond(function (Response $response, \Throwable $e, Request $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return $response;
+            }
+
+            $status = $response->getStatusCode();
+            if ($status >= 400 && ($status !== 500 || ! config('app.debug'))) {
+                $view = view()->exists("errors.{$status}") ? "errors.{$status}" : 'errors.Error';
+
+                return response()->view($view, [
+                    'status' => $status,
+                    'exception' => $e,
+                ], $status);
+            }
+
+            return $response;
+        });
     })->create();
