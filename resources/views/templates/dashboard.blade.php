@@ -116,10 +116,16 @@
                 <span class="ml-3 item-text">Pelanggan</span>
               </a>
               <ul class="collapse list-unstyled pl-4 w-100 {{ $isCustomerActive ? 'show' : '' }}" id="customerMenu" data-parent="#sidebarMenu">
-                <li class="nav-item {{ request()->routeIs('customers.*') ? 'active' : '' }}">
+                <li class="nav-item {{ request()->routeIs('customers.index') || request()->routeIs('customers.create') || request()->routeIs('customers.edit') ? 'active' : '' }}">
                   <a class="nav-link pl-3" href="{{ route('customers.index') }}">
                     <i class="fe fe-list fe-14"></i>
                     <span class="ml-2 item-text">Daftar Pelanggan</span>
+                  </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('customers.import*') ? 'active' : '' }}">
+                  <a class="nav-link pl-3" href="{{ route('customers.import') }}">
+                    <i class="fe fe-upload fe-14"></i>
+                    <span class="ml-2 item-text">Impor Pelanggan</span>
                   </a>
                 </li>
               </ul>

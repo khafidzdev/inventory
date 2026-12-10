@@ -104,6 +104,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/customers', [PelangganController::class, 'index'])->name('customers.index');
         Route::get('/customers/create', [PelangganController::class, 'create'])->name('customers.create');
         Route::post('/customers', [PelangganController::class, 'store'])->name('customers.store');
+        Route::get('/customers/import', [PelangganController::class, 'importForm'])->name('customers.import');
+        Route::get('/customers/import/template', [PelangganController::class, 'importTemplate'])->name('customers.import.template');
+        Route::post('/customers/import', [PelangganController::class, 'importStore'])->name('customers.import.store');
         Route::get('/customers/{customer}/edit', [PelangganController::class, 'edit'])->name('customers.edit');
         Route::put('/customers/{customer}', [PelangganController::class, 'update'])->name('customers.update');
     });
