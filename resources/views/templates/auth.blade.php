@@ -29,5 +29,6 @@
     <script src="{{ asset('js/tinycolor-min.js') }}"></script>
     <script src="{{ asset('js/config.js') }}"></script>
     <script src="{{ asset('js/apps.js') }}"></script>
+    @include('templates.partials.feather_svg')
   </body>
 </html>

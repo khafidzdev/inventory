@@ -636,5 +636,6 @@
       });
     </script>
     <script src="js/apps.js"></script>
+    @include('templates.partials.feather_svg')
   </body>
 </html>
