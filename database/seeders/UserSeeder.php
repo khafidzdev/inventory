@@ -15,7 +15,7 @@ class UserSeeder extends Seeder
             [
                 'nama' => 'Administrator',
                 'email' => 'admin@inventory.com',
-                'password' => Hash::make('admin123'),
+                'password' => Hash::make('Admin@123'),
                 'peran' => 'super_admin',
                 'no_telepon' => '081234567890',
                 'aktif' => true,
@@ -27,7 +27,7 @@ class UserSeeder extends Seeder
             [
                 'nama' => 'Staff Gudang',
                 'email' => 'staff@inventory.com',
-                'password' => Hash::make('staff123'),
+                'password' => Hash::make('Staff@123'),
                 'peran' => 'warehouse_staff',
                 'no_telepon' => '081234567891',
                 'aktif' => true,
@@ -39,7 +39,7 @@ class UserSeeder extends Seeder
             [
                 'nama' => 'Kasir',
                 'email' => 'kasir@inventory.com',
-                'password' => Hash::make('kasir123'),
+                'password' => Hash::make('Kasir@123'),
                 'peran' => 'cashier',
                 'no_telepon' => '081234567892',
                 'aktif' => true,
